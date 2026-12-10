@@ -1,0 +1,13 @@
+JARVIS 0.2 — paquete PWA
+
+CONTENIDO
+- index.html: aplicación.
+- manifest.webmanifest: configuración instalable.
+- sw.js: caché offline.
+- icon.svg: icono.
+
+IMPORTANTE
+Para instalar como PWA, publica TODO el contenido de esta carpeta en un alojamiento HTTPS.
+Abrir index.html directamente desde el almacenamiento del teléfono no activa Service Worker ni instalación PWA.
+La aplicación mantiene los datos en el almacenamiento local del navegador. La versión 0.2 conserva la misma clave de almacenamiento que 0.1, por lo que puede recuperar esos datos si se ejecuta en el mismo origen/navegador; al cambiar de origen, utiliza Exportar/Importar.
+No incluye todavía conexión a IA ni sincronización en la nube.

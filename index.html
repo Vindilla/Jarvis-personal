@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="JARVIS, tu centro de operaciones personal.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>JARVIS · Panel personal</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--panel2:#18263b;--line:#263750;--text:#edf4ff;--muted:#9aabc2;--accent:#70d6c5;--gold:#e8c77a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172b43 0,#0b1220 55%);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:20px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 22px}.brand{display:flex;align-items:center;gap:12px}.orb{width:44px;height:44px;border:1px solid #5ccbbb;border-radius:50%;display:grid;place-items:center;color:var(--accent);box-shadow:0 0 24px #70d6c533;font-size:22px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--accent);text-transform:uppercase}.brand h1{font-size:21px;margin:0;letter-spacing:2px}.status{font-size:11px;color:var(--accent);border:1px solid #315d60;border-radius:30px;padding:6px 9px;white-space:nowrap}
+.greeting{margin:16px 0 18px}.greeting h2{font-size:25px;line-height:1.15;margin:0 0 7px}.greeting p{color:var(--muted);margin:0;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card{background:linear-gradient(145deg,#17263b,#101b2b);border:1px solid var(--line);border-radius:17px;padding:15px;min-width:0}.wide{grid-column:1/-1}.metric{font-size:27px;font-weight:700;margin-top:3px}.small{font-size:12px;color:var(--muted)}.section-title{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}.section-title h3{font-size:15px;margin:0}.tag{font-size:10px;color:var(--accent);border:1px solid #315d60;padding:3px 7px;border-radius:20px}
+input,textarea{width:100%;background:#0b1524;color:var(--text);border:1px solid #30445e;border-radius:10px;padding:12px;font:inherit;outline:none}input:focus,textarea:focus{border-color:var(--accent)}textarea{min-height:82px;resize:vertical}
+button{border:0;border-radius:10px;padding:11px 13px;background:var(--accent);color:#08201e;font-weight:700;font:inherit;cursor:pointer}button.secondary{background:#24364d;color:var(--text);border:1px solid #3a506b}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);padding:7px 10px;font-size:12px}.entry{display:flex;gap:8px;margin-top:9px}.entry input{flex:1;min-width:0}.entry button{white-space:nowrap}
+.item{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-top:1px solid #25364b}.item input[type=checkbox]{width:18px;height:18px;margin:3px 0;accent-color:var(--accent);flex:none}.item-main{flex:1;min-width:0}.item-main strong{display:block;font-size:14px;overflow-wrap:anywhere}.item-main small{color:var(--muted);font-size:11px}.done strong{text-decoration:line-through;color:#8191a6}.empty{color:var(--muted);font-size:13px;padding:8px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.note{font-size:13px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.voice{display:flex;gap:9px;align-items:center}.voice button{min-width:48px}.footer{color:#73849b;font-size:11px;text-align:center;margin-top:20px}.warning{border-left:3px solid var(--gold);padding:9px 11px;background:#302a1d;border-radius:7px;color:#e8d8ae;font-size:12px;margin-top:12px}
+.install{display:none;margin:0 0 14px;width:100%}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.status{font-size:10px}.greeting h2{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="orb">✧</div><div><div class="eyebrow">Asistente personal</div><h1>J.A.R.V.I.S.</h1></div></div>
+ <div class="status">● LOCAL · 0.2</div>
+</header>
+<button class="install" id="installBtn">Instalar JARVIS en este dispositivo</button>
+<section class="greeting"><h2 id="hello">Buenos días.</h2><p>Tu centro de operaciones personal. Vamos a poner orden.</p></section>
+<div class="grid">
+ <section class="card"><div class="small">TAREAS PENDIENTES</div><div class="metric" id="pendingCount">0</div><div class="small">asuntos por resolver</div></section>
+ <section class="card"><div class="small">OBJETIVOS ACTIVOS</div><div class="metric" id="goalCount">0</div><div class="small">frentes abiertos</div></section>
+ <section class="card wide">
+  <div class="section-title"><h3>Centro de órdenes</h3><span class="tag">LOCAL</span></div>
+  <div class="voice"><input id="taskInput" placeholder="Añade una tarea…"><button id="addTask">Añadir</button><button class="secondary" id="mic" title="Dictar tarea">🎙</button></div>
+  <div class="small" style="margin-top:7px">Puedes escribir o dictar una tarea.</div><div id="taskList" style="margin-top:12px"></div>
+ </section>
+ <section class="card wide">
+  <div class="section-title"><h3>Objetivos</h3><span class="tag">DIRECCIÓN</span></div>
+  <div class="entry"><input id="goalInput" placeholder="¿Qué quieres conseguir?"><button id="addGoal">Crear</button></div><div id="goalList" style="margin-top:10px"></div>
+ </section>
+ <section class="card wide">
+  <div class="section-title"><h3>Memoria rápida</h3><span class="tag">EN ESTE DISPOSITIVO</span></div>
+  <textarea id="memoryInput" placeholder="Ideas, decisiones, datos que quieras conservar…"></textarea>
+  <div class="actions"><button id="saveMemory">Guardar nota</button><button class="secondary" id="exportData">Exportar mis datos</button><button class="ghost" id="importButton">Importar copia</button><input id="importFile" type="file" accept="application/json" hidden></div><div id="memoryList" style="margin-top:12px"></div>
+ </section>
+ <section class="card wide">
+  <div class="section-title"><h3>Estado del sistema</h3><span class="tag">PROTOTIPO 0.2</span></div>
+  <div class="note">✓ Aplicación web progresiva preparada
+✓ Tareas, objetivos y notas locales
+✓ Copia de seguridad exportable
+✓ Preparada para instalación y uso sin conexión tras la primera carga
+○ Cerebro IA conectado: pendiente
+○ Sincronización entre dispositivos: pendiente
+○ Recordatorios en segundo plano: pendiente</div>
+  <div class="warning">Tus datos se guardan en este navegador. Exporta copias periódicas. No introduzcas información especialmente sensible. La instalación requiere publicar esta carpeta en un alojamiento HTTPS; abrir el archivo directamente no activa las funciones PWA.</div>
+ </section>
+</div><div class="footer">JARVIS · Construcción progresiva · Tus datos, bajo tu control</div>
+</div>
+<script>
+const KEY='jarvis_proto_01';let state={tasks:[],goals:[],notes:[]};const $=id=>document.getElementById(id);
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');state={tasks:Array.isArray(x.tasks)?x.tasks:[],goals:Array.isArray(x.goals)?x.goals:[],notes:Array.isArray(x.notes)?x.notes:[]}}catch(e){state={tasks:[],goals:[],notes:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){$('pendingCount').textContent=state.tasks.filter(t=>!t.done).length;$('goalCount').textContent=state.goals.length;
+$('taskList').innerHTML=state.tasks.length?state.tasks.map(t=>`<div class="item ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} data-task="${t.id}"><div class="item-main"><strong>${esc(t.text)}</strong><small>${new Date(t.created).toLocaleDateString('es-ES')}</small></div><button class="ghost" data-del-task="${t.id}">Eliminar</button></div>`).join(''):'<div class="empty">No hay tareas. Una rareza estadística que conviene aprovechar.</div>';
+$('goalList').innerHTML=state.goals.length?state.goals.map(g=>`<div class="item"><div class="item-main"><strong>${esc(g.text)}</strong><small>Objetivo activo</small></div><button class="ghost" data-del-goal="${g.id}">Cerrar</button></div>`).join(''):'<div class="empty">Todavía no has definido objetivos aquí.</div>';
+$('memoryList').innerHTML=state.notes.length?state.notes.slice().reverse().map(n=>`<div class="item"><div class="item-main"><div class="note">${esc(n.text)}</div><small>${new Date(n.created).toLocaleString('es-ES')}</small></div><button class="ghost" data-del-note="${n.id}">Eliminar</button></div>`).join(''):'<div class="empty">Tu memoria rápida está vacía.</div>'}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function addTask(text){text=text.trim();if(!text)return;state.tasks.push({id:id(),text,done:false,created:Date.now()});$('taskInput').value='';save()}
+$('addTask').onclick=()=>addTask($('taskInput').value);$('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')addTask($('taskInput').value)});
+$('addGoal').onclick=()=>{const text=$('goalInput').value.trim();if(text){state.goals.push({id:id(),text});$('goalInput').value='';save()}};$('goalInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addGoal').click()});
+$('saveMemory').onclick=()=>{const text=$('memoryInput').value.trim();if(text){state.notes.push({id:id(),text,created:Date.now()});$('memoryInput').value='';save()}};
+document.addEventListener('change',e=>{if(e.target.matches('[data-task]')){const t=state.tasks.find(x=>x.id===e.target.dataset.task);if(t)t.done=e.target.checked;save()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.delTask){state.tasks=state.tasks.filter(x=>x.id!==b.dataset.delTask);save()}if(b.dataset.delGoal){state.goals=state.goals.filter(x=>x.id!==b.dataset.delGoal);save()}if(b.dataset.delNote){state.notes=state.notes.filter(x=>x.id!==b.dataset.delNote);save()}});
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jarvis-copia-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('importButton').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.tasks)||!Array.isArray(x.goals)||!Array.isArray(x.notes))throw Error();if(confirm('La importación sustituirá los datos actuales. ¿Continuar?')){state=x;save();alert('Copia importada.')}}catch(err){alert('No se reconoce una copia válida.')}e.target.value=''};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;$('mic').onclick=()=>{if(!SR){alert('Dictado no disponible en este navegador.');return}const r=new SR();r.lang='es-ES';r.onresult=e=>addTask(e.results[0][0].transcript);r.onerror=()=>alert('No se pudo completar el dictado.');r.start()};
+const h=new Date().getHours();$('hello').textContent=h<12?'Buenos días.':h<20?'Buenas tardes.':'Buenas noches.';
+let installPrompt;$('installBtn').onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').style.display='none'};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').style.display='block'});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+load();render();
+</script>
+</body></html>
